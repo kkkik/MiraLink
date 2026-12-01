@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">MiraLink</string>
+    <string name="lang_toggle_label">EN</string>
+    <string name="cd_help_guide">دليل الاستخدام والإعدادات</string>
+    <string name="cd_dongle_hero">صورة جهاز عرض لاسلكي</string>
+    <string name="cd_scanning_radar">جاري البحث عن الأجهزة القريبة</string>
+    <string name="cd_connected_dongle">جهاز متصل</string>
+
+    <string name="hero_title_idle">اتصل بالتلفاز أو الدونغل</string>
+    <string name="hero_subtitle_idle">اضغط بحث للعثور على أجهزة Miracast والشاشات اللاسلكية القريبة.</string>
+    <string name="hero_title_scanning">جاري البحث القريب…</string>
+    <string name="hero_subtitle_scanning_none">تأكد من تشغيل الدونغل وقربه من الهاتف.</string>
+    <string name="hero_subtitle_scanning_count">تم العثور على %1$d جهاز</string>
+
+    <string name="status_linked">متصل</string>
+    <string name="status_pairing">جاري الاقتران…</string>
+
+    <string name="action_search">ابحث عن الأجهزة</string>
+    <string name="action_stop">إيقاف</string>
+    <string name="action_system_cast">بث النظام</string>
+    <string name="action_allow_scan">السماح بالبحث</string>
+    <string name="action_enable_wifi">تشغيل Wi-Fi</string>
+    <string name="action_connect">اتصال</string>
+    <string name="action_connecting">يتصل…</string>
+    <string name="action_connected">متصل</string>
+    <string name="action_disconnect">قطع الاتصال</string>
+    <string name="action_mirror_screen">عرض الشاشة</string>
+    <string name="action_test_screen">اختبار الشاشة</string>
+    <string name="action_open_setup">إعداد الدونغل</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_remove">حذف</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+
+    <string name="permission_title">مطلوب إذن البحث</string>
+    <string name="permission_body">اسمح بالوصول لأجهزة Wi-Fi القريبة للعثور على أجهزة Miracast.</string>
+    <string name="wifi_off_title">شبكة Wi-Fi مغلقة</string>
+    <string name="wifi_off_body">شغّل Wi-Fi حتى يتمكن الهاتف من اكتشاف أجهزة البث اللاسلكية.</string>
+
+    <string name="section_nearby">الأجهزة القريبة (%1$d)</string>
+    <string name="section_saved">الأجهزة المحفوظة</string>
+
+    <string name="empty_title">لا توجد أجهزة مكتشفة بعد</string>
+    <string name="empty_body">وصّل الدونغل بمنفذ HDMI في التلفاز واختر قناة HDMI ثم اضغط بحث.</string>
+    <string name="empty_scanning">جاري الاستماع لإشارات Miracast والبث…</string>
+
+    <string name="type_miracast">Miracast</string>
+    <string name="type_network">بث الشبكة</string>
+    <string name="type_display">شاشة لاسلكية</string>
+
+    <string name="sheet_nickname_label">اسم مخصص (اختياري)</string>
+    <string name="sheet_nickname_hint">مثال: تلفاز الصالة</string>
+    <string name="sheet_mirror_tip">بعد الاقتران، اضغط عرض الشاشة لاختيار الجهاز من إعدادات البث.</string>
+    <string name="sheet_offline">غير متصل</string>
+    <string name="sheet_pin">تثبيت</string>
+    <string name="sheet_pinned">مثبّت</string>
+
+    <string name="guide_title">الدليل السريع والإعدادات</string>
+    <string name="guide_step_1_title">١. وصّل الدونغل</string>
+    <string name="guide_step_1_body">وصّل قطعة Miracast بمنفذ HDMI وكابل الطاقة USB، وحوّل التلفاز إلى منفذ HDMI.</string>
+    <string name="guide_step_2_title">٢. ابحث واتصل</string>
+    <string name="guide_step_2_body">أبقِ Wi-Fi مفعّلاً، واضغط ابحث عن الأجهزة ثم اتصال بجانب اسم جهازك.</string>
+    <string name="guide_step_3_title">٣. اعرض شاشتك</string>
+    <string name="guide_step_3_body">اضغط عرض الشاشة لتشغيل البث اللاسلكي من إعدادات أندرويد.</string>
+
+    <string name="status_wifi">Wi-Fi</string>
+    <string name="status_permission">إذن البحث</string>
+    <string name="status_ready">جاهز</string>
+    <string name="status_needed">مطلوب</string>
+    <string name="status_off">مغلق</string>
+
+    <string name="pref_language">اللغة</string>
+    <string name="pref_lang_system">النظام</string>
+    <string name="pref_lang_ar">العربية</string>
+    <string name="pref_lang_en">English</string>
+    <string name="pref_auto_scan">بحث تلقائي عند الفتح</string>
+    <string name="pref_show_all_peers">إظهار كل أجهزة Wi-Fi Direct</string>
+
+    <string name="msg_pairing_sent">تم إرسال طلب الاقتران إلى %1$s. وافق على الشاشة إذا طُلب منك.</string>
+    <string name="msg_connect_failed">فشل الاتصال (%1$s).</string>
+    <string name="msg_disconnected">تم قطع الاتصال.</string>
+    <string name="msg_selected_portal">تم اختيار %1$s. اضغط عرض الشاشة أو إعداد الدونغل.</string>
+    <string name="msg_selected_cast">تم اختيار %1$s. اضغط عرض الشاشة لبدء البث.</string>
+    <string name="msg_permission_required">يرجى منح إذن Wi-Fi القريبة أولاً.</string>
+    <string name="msg_p2p_unavailable">ميزة Wi-Fi Direct غير مدعومة على هذا الجهاز.</string>
+    <string name="msg_open_quick_cast">افتح الإعدادات السريعة واختر البث أو العرض الذكي.</string>
+</resources>

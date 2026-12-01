@@ -1,0 +1,6 @@
+{
+  "name": "MiraLink",
+  "description": "Discover and connect to Miracast and wireless display dongles over Wi-Fi Direct and local network.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
