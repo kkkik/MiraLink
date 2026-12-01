@@ -1,73 +1,69 @@
 <resources>
     <string name="app_name">MiraLink</string>
     <string name="lang_toggle_label">EN</string>
-    <string name="cd_help_guide">دليل الاستخدام والإعدادات</string>
-    <string name="cd_dongle_hero">صورة جهاز عرض لاسلكي</string>
-    <string name="cd_scanning_radar">جاري البحث عن الأجهزة القريبة</string>
-    <string name="cd_connected_dongle">جهاز متصل</string>
+    <string name="cd_help_guide">شرح الاستخدام والإعدادات</string>
+    <string name="cd_dongle_hero">عكس شاشة الهاتف على التلفاز</string>
+    <string name="cd_scanning_radar">جاري البحث عن الشاشات القريبة</string>
+    <string name="cd_connected_dongle">التلفاز متصل الآن</string>
 
-    <string name="hero_title_idle">اتصل بالتلفاز أو الدونغل</string>
-    <string name="hero_subtitle_idle">اضغط بحث للعثور على أجهزة Miracast والتلفازات الذكية القريبة.</string>
-    <string name="hero_title_scanning">جاري البحث القريب…</string>
-    <string name="hero_subtitle_scanning_none">تأكد من تشغيل الدونغل وقربه من الهاتف.</string>
-    <string name="hero_subtitle_scanning_count">تم العثور على %1$d جهاز</string>
+    <string name="badge_offline_ready">يعمل بدون إنترنت نهائياً</string>
+    <string name="hero_title_idle">اعكس شاشة هاتفك على التلفاز</string>
+    <string name="hero_subtitle_idle">اتصال مباشر بالتلفاز أو قطعة Miracast بدون إنترنت وبدون راوتر.</string>
+    <string name="hero_title_scanning">جاري البحث عن التلفاز…</string>
+    <string name="hero_subtitle_scanning_none">تأكد من تشغيل التلفاز وقطعة HDMI.</string>
+    <string name="hero_subtitle_scanning_count">تم العثور على %1$d شاشة / قطعة</string>
 
-    <string name="status_linked">متصل</string>
-    <string name="status_pairing">جاري الاتصال…</string>
+    <string name="status_linked">الشاشة معكوسة الآن</string>
+    <string name="status_pairing">جاري الربط…</string>
 
-    <string name="action_search">ابحث عن الأجهزة</string>
+    <string name="action_mirror_now">اعكس الشاشة الآن</string>
+    <string name="action_search">ابحث عن التلفاز</string>
     <string name="action_stop">إيقاف</string>
-    <string name="action_system_cast">بث النظام</string>
-    <string name="action_allow_scan">السماح بالبحث</string>
+    <string name="action_allow_scan">سماح</string>
     <string name="action_enable_wifi">تشغيل Wi-Fi</string>
-    <string name="action_connect">اتصال</string>
-    <string name="action_connecting">يتصل…</string>
-    <string name="action_connected">متصل</string>
-    <string name="action_disconnect">قطع الاتصال</string>
-    <string name="action_mirror_screen">عرض الشاشة</string>
-    <string name="action_test_screen">اختبار الشاشة</string>
-    <string name="action_open_setup">إعداد الدونغل</string>
+    <string name="action_mirror_device">اعكس هنا</string>
+    <string name="action_connected">يعرض الآن</string>
+    <string name="action_disconnect">إيقاف العرض</string>
+    <string name="action_open_setup">إعدادات القطعة</string>
+    <string name="action_direct_pair">ربط مباشر (Wi-Fi Direct)</string>
     <string name="action_save">حفظ</string>
     <string name="action_remove">حذف</string>
-    <string name="action_cancel">إلغاء</string>
-    <string name="action_close">إغلاق</string>
 
-    <string name="permission_title">مطلوب إذن البحث</string>
-    <string name="permission_body">اسمح بالوصول لأجهزة Wi-Fi القريبة للعثور على أجهزة Miracast.</string>
-    <string name="wifi_off_title">شبكة Wi-Fi مغلقة</string>
-    <string name="wifi_off_body">شغّل Wi-Fi حتى يتمكن الهاتف من اكتشاف أجهزة البث اللاسلكية.</string>
+    <string name="permission_title">السماح بالبحث عن التلفاز</string>
+    <string name="permission_body">مطلوب للعثور على قطعة Miracast القريبة بدون إنترنت.</string>
+    <string name="wifi_off_title">زر Wi-Fi مغلق</string>
+    <string name="wifi_off_body">شغّل زر Wi-Fi فقط (بدون الحاجة لإنترنت) ليصل الهاتف للتلفاز.</string>
 
-    <string name="section_nearby">الشاشات وأجهزة الدونغل (%1$d)</string>
+    <string name="section_nearby">الشاشات والقطع القريبة (%1$d)</string>
     <string name="section_saved">الأجهزة المحفوظة</string>
 
-    <string name="empty_title">لا توجد شاشات أو أجهزة بث</string>
-    <string name="empty_body">وصّل قطعة Miracast أو Cast بمنفذ HDMI في التلفاز واختر قناة HDMI ثم اضغط بحث.</string>
-    <string name="empty_scanning">جاري البحث عن أجهزة Miracast وبث الشبكة…</string>
+    <string name="empty_title">اضغطي «اعكس الشاشة الآن» بالأعلى</string>
+    <string name="empty_body">ضعي قطعة Miracast في منفذ HDMI بالتلفاز وحوّلي التلفاز إلى HDMI، ثم اضغطي «اعكس الشاشة الآن».</string>
+    <string name="empty_scanning">جاري البحث المباشر بدون إنترنت…</string>
 
     <string name="cat_miracast_dongle">قطعة Miracast</string>
     <string name="cat_smart_tv">تلفاز ذكي</string>
-    <string name="cat_cast_receiver">جهاز Cast</string>
+    <string name="cat_cast_receiver">جهاز عرض لاسلكي</string>
     <string name="cat_wireless_display">شاشة لاسلكية</string>
-    <string name="cat_audio_speaker">سماعة صوت</string>
-    <string name="cat_phone">هاتف / لوحي</string>
+    <string name="cat_audio_speaker">سماعة</string>
+    <string name="cat_phone">هاتف</string>
     <string name="cat_computer">حاسوب</string>
 
-    <string name="sheet_nickname_label">اسم مخصص (اختياري)</string>
+    <string name="sheet_nickname_label">اسم سهل للجهاز</string>
     <string name="sheet_nickname_hint">مثال: تلفاز الصالة</string>
-    <string name="sheet_mirror_tip">لعرض شاشة الهاتف كاملة، اضغط عرض الشاشة لاختيار الجهاز من إعدادات البث.</string>
-    <string name="sheet_offline">غير متصل</string>
-    <string name="sheet_pin">تثبيت</string>
-    <string name="sheet_pinned">مثبّت</string>
+    <string name="sheet_offline">غير قريب الآن</string>
+    <string name="sheet_pin">حفظ</string>
+    <string name="sheet_pinned">محفوظ</string>
 
-    <string name="guide_title">الدليل السريع والإعدادات</string>
-    <string name="guide_step_1_title">١. وصّل الدونغل</string>
-    <string name="guide_step_1_body">وصّل قطعة Miracast بمنفذ HDMI وكابل الطاقة USB، وحوّل التلفاز إلى منفذ HDMI.</string>
-    <string name="guide_step_2_title">٢. ابحث واتصل</string>
-    <string name="guide_step_2_body">أبقِ Wi-Fi مفعّلاً، واضغط ابحث عن الأجهزة ثم اتصال بجانب اسم جهازك.</string>
-    <string name="guide_step_3_title">٣. اعرض شاشتك</string>
-    <string name="guide_step_3_body">اضغط عرض الشاشة لتشغيل البث اللاسلكي من إعدادات أندرويد.</string>
+    <string name="guide_title">طريقة الاستخدام (بدون إنترنت)</string>
+    <string name="guide_step_1_title">١. توصيل القطعة بالتلفاز</string>
+    <string name="guide_step_1_body">توصّل قطعة العرض بمنفذ HDMI وكابل USB، ويحوّل التلفاز إلى قناة HDMI.</string>
+    <string name="guide_step_2_title">٢. تشغيل زر Wi-Fi فقط</string>
+    <string name="guide_step_2_body">لا يلزم وجود شبكة إنترنت أو راوتر، يكفي أن يكون زر Wi-Fi في الهاتف مفتوحاً.</string>
+    <string name="guide_step_3_title">٣. الضغط على «اعكس الشاشة الآن»</string>
+    <string name="guide_step_3_body">اضغطي «اعكس الشاشة الآن» ثم اختاري اسم التلفاز أو القطعة ليظهر الهاتف على الشاشة فوراً.</string>
 
-    <string name="status_wifi">Wi-Fi</string>
+    <string name="status_wifi">زر Wi-Fi</string>
     <string name="status_permission">إذن البحث</string>
     <string name="status_ready">جاهز</string>
     <string name="status_needed">مطلوب</string>
@@ -80,13 +76,13 @@
     <string name="pref_auto_scan">بحث تلقائي عند الفتح</string>
     <string name="pref_show_all_peers">إظهار الهواتف والأجهزة الأخرى</string>
 
-    <string name="msg_pairing_sent">جاري الاتصال بـ %1$s… وافق على الشاشة إذا طُلب.</string>
-    <string name="msg_connected_real">تم الاتصال بـ %1$s بنجاح.</string>
+    <string name="msg_pick_in_cast">اختاري «%1$s» من القائمة لبدء عكس الشاشة على التلفاز.</string>
+    <string name="msg_pairing_sent">جاري بدء عكس الشاشة على %1$s…</string>
+    <string name="msg_connected_real">تم الاتصال بـ %1$s.</string>
     <string name="msg_connect_failed">تعذر الاتصال بـ %1$s.</string>
-    <string name="msg_connect_timeout">انتهت مهلة الاتصال بـ %1$s. تأكد من جاهزية الجهاز.</string>
-    <string name="msg_unreachable">الجهاز %1$s لم يستجب على الشبكة.</string>
-    <string name="msg_disconnected">تم قطع الاتصال.</string>
-    <string name="msg_permission_required">يرجى منح إذن Wi-Fi القريبة أولاً.</string>
-    <string name="msg_p2p_unavailable">ميزة Wi-Fi Direct غير مدعومة على هذا الجهاز.</string>
-    <string name="msg_open_quick_cast">افتح الإعدادات السريعة واختر البث أو العرض الذكي.</string>
+    <string name="msg_connect_timeout">انتهت المهلة للاتصال بـ %1$s.</string>
+    <string name="msg_disconnected">تم إيقاف عكس الشاشة.</string>
+    <string name="msg_permission_required">يرجى السماح بإذن البحث عن الأجهزة القريبة أولاً.</string>
+    <string name="msg_p2p_unavailable">ميزة العرض اللاسلكي المباشر غير مدعومة على هذا الهاتف.</string>
+    <string name="msg_open_quick_cast">اسحبي شريط الإشعارات من الأعلى واضغطي «بث الشاشة» أو Smart View.</string>
 </resources>

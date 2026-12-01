@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Monitor
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.SettingsInputHdmi
 import androidx.compose.material.icons.rounded.Smartphone
@@ -92,6 +91,7 @@ import com.example.R
 import com.example.model.AppLanguage
 import com.example.model.ConnectionState
 import com.example.model.DiscoveredDongle
+import com.example.model.DiscoveryProtocol
 import com.example.model.DongleCategory
 import com.example.model.DongleUiState
 import com.example.model.HardwareStatus
@@ -109,12 +109,11 @@ fun SimpleHeroCard(
   activeDongle: DiscoveredDongle?,
   discoveredCount: Int,
   hardwareStatus: HardwareStatus,
+  onMirrorNow: () -> Unit,
   onStartScan: () -> Unit,
   onStopScan: () -> Unit,
-  onOpenCastSettings: () -> Unit,
   onDisconnect: (DiscoveredDongle) -> Unit,
   onOpenPortal: (String) -> Unit,
-  onTestPresentation: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Card(
@@ -132,23 +131,22 @@ fun SimpleHeroCard(
         activeDongle != null -> {
           ActiveHeroContent(
             dongle = activeDongle,
-            hasPresentationDisplay = hardwareStatus.connectedDisplayId != null,
-            onOpenCastSettings = onOpenCastSettings,
+            onMirrorNow = onMirrorNow,
             onDisconnect = { onDisconnect(activeDongle) },
             onOpenPortal = onOpenPortal,
-            onTestPresentation = onTestPresentation,
           )
         }
         isScanning -> {
           ScanningHeroContent(
             discoveredCount = discoveredCount,
             onStopScan = onStopScan,
+            onMirrorNow = onMirrorNow,
           )
         }
         else -> {
           IdleHeroContent(
+            onMirrorNow = onMirrorNow,
             onStartScan = onStartScan,
-            onOpenCastSettings = onOpenCastSettings,
           )
         }
       }
@@ -158,14 +156,14 @@ fun SimpleHeroCard(
 
 @Composable
 private fun IdleHeroContent(
+  onMirrorNow: () -> Unit,
   onStartScan: () -> Unit,
-  onOpenCastSettings: () -> Unit,
 ) {
   Column(modifier = Modifier.fillMaxWidth()) {
     Box(
       modifier = Modifier
         .fillMaxWidth()
-        .height(124.dp),
+        .height(118.dp),
     ) {
       Image(
         painter = painterResource(id = R.drawable.img_dongle_hero),
@@ -186,6 +184,21 @@ private fun IdleHeroContent(
             )
           ),
       )
+      Surface(
+        color = Color(0xFF065F46).copy(alpha = 0.85f),
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, Color(0xFF34D399).copy(alpha = 0.55f)),
+        modifier = Modifier
+          .align(Alignment.TopStart)
+          .padding(12.dp),
+      ) {
+        Text(
+          text = appString(R.string.badge_offline_ready),
+          style = MaterialTheme.typography.labelMedium,
+          color = Color.White,
+          modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+        )
+      }
     }
 
     Column(
@@ -205,57 +218,53 @@ private fun IdleHeroContent(
         color = Color(0xFFCBD5E1),
       )
       Spacer(modifier = Modifier.height(14.dp))
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Button(
-          onClick = onStartScan,
-          colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF2DD4BF),
-            contentColor = Color(0xFF042F2E),
-          ),
-          shape = MaterialTheme.shapes.medium,
-          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-          modifier = Modifier
-            .weight(1f)
-            .minimumInteractiveComponentSize()
-            .testTag("scan_button"),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.Radar,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-          )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(
-            text = appString(R.string.action_search),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-          )
-        }
 
-        OutlinedButton(
-          onClick = onOpenCastSettings,
-          border = BorderStroke(1.dp, Color(0xFF475569)),
-          colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-          shape = MaterialTheme.shapes.medium,
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-          modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .testTag("system_cast_button"),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.SettingsInputHdmi,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-          )
-          Spacer(modifier = Modifier.width(6.dp))
-          Text(
-            text = appString(R.string.action_system_cast),
-            maxLines = 1,
-          )
-        }
+      Button(
+        onClick = onMirrorNow,
+        colors = ButtonDefaults.buttonColors(
+          containerColor = Color(0xFF2DD4BF),
+          contentColor = Color(0xFF042F2E),
+        ),
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .minimumInteractiveComponentSize()
+          .testTag("mirror_now_button"),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Cast,
+          contentDescription = null,
+          modifier = Modifier.size(22.dp),
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+          text = appString(R.string.action_mirror_now),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+        )
+      }
+
+      Spacer(modifier = Modifier.height(10.dp))
+
+      OutlinedButton(
+        onClick = onStartScan,
+        border = BorderStroke(1.dp, Color(0xFF475569)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .minimumInteractiveComponentSize()
+          .testTag("scan_button"),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Radar,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = appString(R.string.action_search))
       }
     }
   }
@@ -265,6 +274,7 @@ private fun IdleHeroContent(
 private fun ScanningHeroContent(
   discoveredCount: Int,
   onStopScan: () -> Unit,
+  onMirrorNow: () -> Unit,
 ) {
   val infiniteTransition = rememberInfiniteTransition(label = "radar_pulse")
   val pulse by infiniteTransition.animateFloat(
@@ -277,75 +287,105 @@ private fun ScanningHeroContent(
     label = "pulse",
   )
 
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
+  Column(
     modifier = Modifier
       .fillMaxWidth()
       .padding(18.dp),
   ) {
-    Box(
-      contentAlignment = Alignment.Center,
-      modifier = Modifier.size(64.dp),
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth(),
     ) {
-      Canvas(modifier = Modifier.fillMaxSize()) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val maxR = size.minDimension / 2f
-        drawCircle(
-          color = Color(0xFF2DD4BF).copy(alpha = (1f - pulse) * 0.7f),
-          radius = maxR * (0.38f + 0.62f * pulse),
-          center = center,
-          style = Stroke(width = 3.dp.toPx()),
-        )
-        drawCircle(
-          color = Color(0xFF1E3A8A),
-          radius = maxR * 0.42f,
-          center = center,
+      Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(58.dp),
+      ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+          val center = Offset(size.width / 2f, size.height / 2f)
+          val maxR = size.minDimension / 2f
+          drawCircle(
+            color = Color(0xFF2DD4BF).copy(alpha = (1f - pulse) * 0.7f),
+            radius = maxR * (0.38f + 0.62f * pulse),
+            center = center,
+            style = Stroke(width = 3.dp.toPx()),
+          )
+          drawCircle(
+            color = Color(0xFF1E3A8A),
+            radius = maxR * 0.42f,
+            center = center,
+          )
+        }
+        Icon(
+          imageVector = Icons.Rounded.Cast,
+          contentDescription = appString(R.string.cd_scanning_radar),
+          tint = Color(0xFF5EEAD4),
+          modifier = Modifier.size(20.dp),
         )
       }
-      Icon(
-        imageVector = Icons.Rounded.Cast,
-        contentDescription = appString(R.string.cd_scanning_radar),
-        tint = Color(0xFF5EEAD4),
-        modifier = Modifier.size(22.dp),
-      )
+
+      Spacer(modifier = Modifier.width(12.dp))
+
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = appString(R.string.hero_title_scanning),
+          style = MaterialTheme.typography.titleMedium,
+          color = Color.White,
+        )
+        Text(
+          text = if (discoveredCount == 0) {
+            appString(R.string.hero_subtitle_scanning_none)
+          } else {
+            appString(R.string.hero_subtitle_scanning_count, discoveredCount)
+          },
+          style = MaterialTheme.typography.bodySmall,
+          color = Color(0xFFCBD5E1),
+        )
+      }
+
+      OutlinedButton(
+        onClick = onStopScan,
+        border = BorderStroke(1.dp, Color(0xFF5EEAD4).copy(alpha = 0.6f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF5EEAD4)),
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier
+          .minimumInteractiveComponentSize()
+          .testTag("stop_scan_button"),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Close,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(appString(R.string.action_stop))
+      }
     }
 
-    Spacer(modifier = Modifier.width(14.dp))
+    Spacer(modifier = Modifier.height(14.dp))
 
-    Column(modifier = Modifier.weight(1f)) {
-      Text(
-        text = appString(R.string.hero_title_scanning),
-        style = MaterialTheme.typography.titleMedium,
-        color = Color.White,
-      )
-      Spacer(modifier = Modifier.height(2.dp))
-      Text(
-        text = if (discoveredCount == 0) {
-          appString(R.string.hero_subtitle_scanning_none)
-        } else {
-          appString(R.string.hero_subtitle_scanning_count, discoveredCount)
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = Color(0xFFCBD5E1),
-      )
-    }
-
-    OutlinedButton(
-      onClick = onStopScan,
-      border = BorderStroke(1.dp, Color(0xFF5EEAD4).copy(alpha = 0.6f)),
-      colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF5EEAD4)),
-      shape = MaterialTheme.shapes.small,
+    Button(
+      onClick = onMirrorNow,
+      colors = ButtonDefaults.buttonColors(
+        containerColor = Color(0xFF2DD4BF),
+        contentColor = Color(0xFF042F2E),
+      ),
+      shape = MaterialTheme.shapes.medium,
       modifier = Modifier
+        .fillMaxWidth()
         .minimumInteractiveComponentSize()
-        .testTag("stop_scan_button"),
+        .testTag("mirror_now_button"),
     ) {
       Icon(
-        imageVector = Icons.Rounded.Close,
+        imageVector = Icons.Rounded.Cast,
         contentDescription = null,
-        modifier = Modifier.size(16.dp),
+        modifier = Modifier.size(20.dp),
       )
-      Spacer(modifier = Modifier.width(4.dp))
-      Text(appString(R.string.action_stop))
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(
+        text = appString(R.string.action_mirror_now),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+      )
     }
   }
 }
@@ -353,11 +393,9 @@ private fun ScanningHeroContent(
 @Composable
 private fun ActiveHeroContent(
   dongle: DiscoveredDongle,
-  hasPresentationDisplay: Boolean,
-  onOpenCastSettings: () -> Unit,
+  onMirrorNow: () -> Unit,
   onDisconnect: () -> Unit,
   onOpenPortal: (String) -> Unit,
-  onTestPresentation: () -> Unit,
 ) {
   val isConnecting = dongle.connectionState == ConnectionState.CONNECTING
   val badgeColor = if (isConnecting) StatusConnecting else StatusConnected
@@ -432,7 +470,7 @@ private fun ActiveHeroContent(
       modifier = Modifier.fillMaxWidth(),
     ) {
       Button(
-        onClick = onOpenCastSettings,
+        onClick = onMirrorNow,
         colors = ButtonDefaults.buttonColors(
           containerColor = Color(0xFF2DD4BF),
           contentColor = Color(0xFF042F2E),
@@ -441,48 +479,26 @@ private fun ActiveHeroContent(
         modifier = Modifier
           .weight(1f)
           .minimumInteractiveComponentSize()
-          .testTag("start_mirror_button"),
+          .testTag("mirror_now_button"),
       ) {
-        Icon(
-          imageVector = Icons.Rounded.PlayArrow,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(appString(R.string.action_mirror_screen), maxLines = 1)
+        Text(appString(R.string.action_mirror_now), maxLines = 1, fontWeight = FontWeight.Bold)
       }
 
-      if (hasPresentationDisplay) {
-        FilledTonalButton(
-          onClick = onTestPresentation,
+      dongle.portalUrl?.let { url ->
+        OutlinedButton(
+          onClick = { onOpenPortal(url) },
+          border = BorderStroke(1.dp, Color(0xFF475569)),
+          colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
           shape = MaterialTheme.shapes.medium,
           modifier = Modifier.minimumInteractiveComponentSize(),
         ) {
           Icon(
-            imageVector = Icons.Rounded.Monitor,
+            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
           )
           Spacer(modifier = Modifier.width(6.dp))
-          Text(appString(R.string.action_test_screen), maxLines = 1)
-        }
-      } else {
-        dongle.portalUrl?.let { url ->
-          OutlinedButton(
-            onClick = { onOpenPortal(url) },
-            border = BorderStroke(1.dp, Color(0xFF475569)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.minimumInteractiveComponentSize(),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-              contentDescription = null,
-              modifier = Modifier.size(16.dp),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(appString(R.string.action_open_setup), maxLines = 1)
-          }
+          Text(appString(R.string.action_open_setup), maxLines = 1)
         }
       }
     }
@@ -549,7 +565,7 @@ fun SimpleReadinessBanner(
 @Composable
 fun SimpleDongleCard(
   dongle: DiscoveredDongle,
-  onConnectClick: () -> Unit,
+  onMirrorClick: () -> Unit,
   onDisconnectClick: () -> Unit,
   onCardClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -577,13 +593,6 @@ fun SimpleDongleCard(
     DongleCategory.COMPUTER -> appString(R.string.cat_computer)
   }
 
-  val subtitle = buildString {
-    append(categoryLabel)
-    dongle.modelName?.takeIf { it.isNotBlank() && !it.equals(dongle.displayName, ignoreCase = true) }?.let {
-      append(" • $it")
-    }
-  }
-
   Surface(
     modifier = modifier
       .fillMaxWidth()
@@ -602,7 +611,7 @@ fun SimpleDongleCard(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 14.dp, vertical = 12.dp),
+        .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
       Surface(
         shape = RoundedCornerShape(12.dp),
@@ -611,14 +620,14 @@ fun SimpleDongleCard(
         } else {
           MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
         },
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(46.dp),
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
             imageVector = categoryIcon,
             contentDescription = categoryLabel,
             tint = if (isConnected) StatusConnected else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(24.dp),
           )
         }
       }
@@ -634,11 +643,10 @@ fun SimpleDongleCard(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = subtitle,
+          text = categoryLabel,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
         )
       }
 
@@ -677,14 +685,14 @@ fun SimpleDongleCard(
         }
         else -> {
           Button(
-            onClick = onConnectClick,
+            onClick = onMirrorClick,
             shape = MaterialTheme.shapes.small,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             modifier = Modifier
               .minimumInteractiveComponentSize()
-              .testTag("connect_button_${dongle.id}"),
+              .testTag("mirror_button_${dongle.id}"),
           ) {
-            Text(appString(R.string.action_connect))
+            Text(appString(R.string.action_mirror_device))
           }
         }
       }
@@ -746,11 +754,11 @@ fun OfflineSavedDongleRow(
 fun SimpleDongleSheet(
   dongle: DiscoveredDongle,
   onDismiss: () -> Unit,
-  onConnect: () -> Unit,
+  onMirror: () -> Unit,
+  onDirectPair: () -> Unit,
   onDisconnect: () -> Unit,
   onTogglePin: () -> Unit,
   onSaveAlias: (String) -> Unit,
-  onOpenCastSettings: () -> Unit,
   onOpenPortal: (String) -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -817,55 +825,48 @@ fun SimpleDongleSheet(
 
       HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth(),
+      Button(
+        onClick = onMirror,
+        modifier = Modifier
+          .fillMaxWidth()
+          .minimumInteractiveComponentSize(),
       ) {
-        if (isConnected) {
-          OutlinedButton(
-            onClick = onDisconnect,
-            modifier = Modifier
-              .weight(1f)
-              .minimumInteractiveComponentSize(),
-          ) {
-            Text(appString(R.string.action_disconnect))
-          }
-          Button(
-            onClick = onOpenCastSettings,
-            modifier = Modifier
-              .weight(1f)
-              .minimumInteractiveComponentSize(),
-          ) {
-            Text(appString(R.string.action_mirror_screen))
-          }
-        } else {
-          Button(
-            onClick = onConnect,
-            modifier = Modifier
-              .weight(1f)
-              .minimumInteractiveComponentSize(),
-          ) {
-            Text(appString(R.string.action_connect))
-          }
-          dongle.portalUrl?.let { url ->
-            OutlinedButton(
-              onClick = { onOpenPortal(url) },
-              modifier = Modifier
-                .weight(1f)
-                .minimumInteractiveComponentSize(),
-            ) {
-              Text(appString(R.string.action_open_setup))
-            }
-          }
+        Text(appString(R.string.action_mirror_now))
+      }
+
+      if (isConnected) {
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+          onClick = onDisconnect,
+          modifier = Modifier
+            .fillMaxWidth()
+            .minimumInteractiveComponentSize(),
+        ) {
+          Text(appString(R.string.action_disconnect))
+        }
+      } else if (dongle.protocol == DiscoveryProtocol.WIFI_P2P || dongle.p2pAddress != null) {
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+          onClick = onDirectPair,
+          modifier = Modifier
+            .fillMaxWidth()
+            .minimumInteractiveComponentSize(),
+        ) {
+          Text(appString(R.string.action_direct_pair))
         }
       }
 
-      Spacer(modifier = Modifier.height(10.dp))
-      Text(
-        text = appString(R.string.sheet_mirror_tip),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      dongle.portalUrl?.let { url ->
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+          onClick = { onOpenPortal(url) },
+          modifier = Modifier
+            .fillMaxWidth()
+            .minimumInteractiveComponentSize(),
+        ) {
+          Text(appString(R.string.action_open_setup))
+        }
+      }
     }
   }
 }
@@ -875,7 +876,7 @@ fun SimpleDongleSheet(
 fun GuideAndSettingsSheet(
   uiState: DongleUiState,
   onDismiss: () -> Unit,
-  onOpenCastSettings: () -> Unit,
+  onMirrorNow: () -> Unit,
   onOpenWifiPanel: () -> Unit,
   onRequestPermission: () -> Unit,
   onLanguageChange: (AppLanguage) -> Unit,
@@ -974,19 +975,19 @@ fun GuideAndSettingsSheet(
       Button(
         onClick = {
           onDismiss()
-          onOpenCastSettings()
+          onMirrorNow()
         },
         modifier = Modifier
           .fillMaxWidth()
           .minimumInteractiveComponentSize(),
       ) {
         Icon(
-          imageVector = Icons.Rounded.SettingsInputHdmi,
+          imageVector = Icons.Rounded.Cast,
           contentDescription = null,
           modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(appString(R.string.action_system_cast))
+        Text(appString(R.string.action_mirror_now))
       }
     }
   }

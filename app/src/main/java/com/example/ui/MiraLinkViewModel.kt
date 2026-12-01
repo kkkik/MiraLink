@@ -119,8 +119,8 @@ class MiraLinkViewModel(application: Application) : AndroidViewModel(application
     discoveryRepo.stopScan()
   }
 
-  fun connectToDongle(dongle: DiscoveredDongle) {
-    discoveryRepo.connectToDongle(dongle)
+  fun mirrorToDongle(context: Context, dongle: DiscoveredDongle) {
+    discoveryRepo.mirrorToDongle(context, dongle)
     viewModelScope.launch {
       val existing = uiState.value.savedDongles.firstOrNull { it.id == dongle.id }
       prefsRepo.upsertSavedDongle(
@@ -137,6 +137,10 @@ class MiraLinkViewModel(application: Application) : AndroidViewModel(application
     }
   }
 
+  fun directLinkDongle(dongle: DiscoveredDongle) {
+    discoveryRepo.directLinkWifiP2p(dongle)
+  }
+
   fun disconnectDongle(dongle: DiscoveredDongle? = null) {
     discoveryRepo.disconnectDongle(dongle)
   }
@@ -145,7 +149,7 @@ class MiraLinkViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       val existing = uiState.value.savedDongles.firstOrNull { it.id == dongle.id }
       val nextPinned = !(existing?.isPinned ?: false)
-      if (!nextPinned && existing != null && existing.alias.isBlank()) {
+      if (!nextPinned && existing.alias.isBlank()) {
         prefsRepo.removeSavedDongle(dongle.id)
       } else {
         prefsRepo.upsertSavedDongle(

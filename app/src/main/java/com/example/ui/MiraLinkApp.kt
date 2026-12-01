@@ -1,11 +1,5 @@
 package com.example.ui
 
-import android.app.Presentation
-import android.content.Context
-import android.os.Bundle
-import android.view.Display
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,7 +29,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +61,6 @@ fun MiraLinkApp(
   val context = LocalContext.current
   val snackbarHostState = remember { SnackbarHostState() }
 
-  var presentationActive by remember { mutableStateOf(false) }
   var showGuideSheet by remember { mutableStateOf(false) }
 
   val activeLocale = remember(uiState.settings.language, context.resources.configuration) {
@@ -103,21 +95,6 @@ fun MiraLinkApp(
     }
     snackbarHostState.showSnackbar(msg)
     viewModel.clearStatusEvent()
-  }
-
-  DisposableEffect(presentationActive, uiState.hardwareStatus.connectedDisplayId) {
-    var activePresentation: MiraLinkTestPresentation? = null
-    if (presentationActive) {
-      val display = viewModel.getActivePresentationDisplay()
-      if (display != null) {
-        activePresentation = MiraLinkTestPresentation(context, display).apply {
-          runCatching { show() }
-        }
-      }
-    }
-    onDispose {
-      runCatching { activePresentation?.dismiss() }
-    }
   }
 
   CompositionLocalProvider(
@@ -175,7 +152,7 @@ fun MiraLinkApp(
                   .testTag("guide_settings_button"),
               ) {
                 Icon(
-                  imageVector = Icons.Outlined.HelpOutline,
+                  imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
                   contentDescription = appString(R.string.cd_help_guide),
                 )
               }
@@ -188,6 +165,7 @@ fun MiraLinkApp(
       ) { innerPadding ->
         DiscoverScreen(
           uiState = uiState,
+          onMirrorNow = { viewModel.openSystemCastSettings(context) },
           onStartScan = {
             if (!uiState.hardwareStatus.hasScanPermission) {
               requestNearbyPermission()
@@ -197,8 +175,8 @@ fun MiraLinkApp(
           onStopScan = viewModel::stopScan,
           onRequestPermission = requestNearbyPermission,
           onEnableWifi = { viewModel.openWifiPanel(context) },
-          onOpenCastSettings = { viewModel.openSystemCastSettings(context) },
-          onConnectDongle = viewModel::connectToDongle,
+          onMirrorDongle = { dongle -> viewModel.mirrorToDongle(context, dongle) },
+          onDirectPairDongle = viewModel::directLinkDongle,
           onDisconnectDongle = viewModel::disconnectDongle,
           onTogglePin = viewModel::togglePinDongle,
           onSaveAlias = { dongle, alias ->
@@ -212,7 +190,6 @@ fun MiraLinkApp(
           },
           onForgetSavedDongle = viewModel::forgetSavedDongle,
           onOpenPortal = { url -> viewModel.openDongleWebPortal(context, url) },
-          onTestPresentation = { presentationActive = !presentationActive },
           modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding),
@@ -223,7 +200,7 @@ fun MiraLinkApp(
         GuideAndSettingsSheet(
           uiState = uiState,
           onDismiss = { showGuideSheet = false },
-          onOpenCastSettings = { viewModel.openSystemCastSettings(context) },
+          onMirrorNow = { viewModel.openSystemCastSettings(context) },
           onOpenWifiPanel = { viewModel.openWifiPanel(context) },
           onRequestPermission = requestNearbyPermission,
           onLanguageChange = viewModel::setAppLanguage,
@@ -232,36 +209,5 @@ fun MiraLinkApp(
         )
       }
     }
-  }
-}
-
-private class MiraLinkTestPresentation(
-  context: Context,
-  display: Display,
-) : Presentation(context, display) {
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    val layout = LinearLayout(context).apply {
-      orientation = LinearLayout.VERTICAL
-      gravity = android.view.Gravity.CENTER
-      setBackgroundColor(android.graphics.Color.parseColor("#0B152E"))
-      setPadding(64, 64, 64, 64)
-    }
-    val title = TextView(context).apply {
-      text = "MiraLink"
-      textSize = 32f
-      setTextColor(android.graphics.Color.parseColor("#5EEAD4"))
-      gravity = android.view.Gravity.CENTER
-    }
-    val subtitle = TextView(context).apply {
-      text = "${display.name} (${display.mode.physicalWidth}×${display.mode.physicalHeight})"
-      textSize = 18f
-      setTextColor(android.graphics.Color.WHITE)
-      gravity = android.view.Gravity.CENTER
-      setPadding(0, 24, 0, 0)
-    }
-    layout.addView(title)
-    layout.addView(subtitle)
-    setContentView(layout)
   }
 }

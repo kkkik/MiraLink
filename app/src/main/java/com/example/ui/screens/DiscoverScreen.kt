@@ -47,18 +47,18 @@ import com.example.ui.components.SimpleReadinessBanner
 @Composable
 fun DiscoverScreen(
   uiState: DongleUiState,
+  onMirrorNow: () -> Unit,
   onStartScan: () -> Unit,
   onStopScan: () -> Unit,
   onRequestPermission: () -> Unit,
   onEnableWifi: () -> Unit,
-  onOpenCastSettings: () -> Unit,
-  onConnectDongle: (DiscoveredDongle) -> Unit,
+  onMirrorDongle: (DiscoveredDongle) -> Unit,
+  onDirectPairDongle: (DiscoveredDongle) -> Unit,
   onDisconnectDongle: (DiscoveredDongle) -> Unit,
   onTogglePin: (DiscoveredDongle) -> Unit,
   onSaveAlias: (DiscoveredDongle, String) -> Unit,
   onForgetSavedDongle: (String) -> Unit,
   onOpenPortal: (String) -> Unit,
-  onTestPresentation: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var inspectedDongle by remember { mutableStateOf<DiscoveredDongle?>(null) }
@@ -83,12 +83,11 @@ fun DiscoverScreen(
           activeDongle = uiState.activeDongle,
           discoveredCount = uiState.discoveredDongles.size,
           hardwareStatus = uiState.hardwareStatus,
+          onMirrorNow = onMirrorNow,
           onStartScan = onStartScan,
           onStopScan = onStopScan,
-          onOpenCastSettings = onOpenCastSettings,
           onDisconnect = onDisconnectDongle,
           onOpenPortal = onOpenPortal,
-          onTestPresentation = onTestPresentation,
         )
       }
 
@@ -133,7 +132,7 @@ fun DiscoverScreen(
         item(key = "empty_state") {
           SimpleEmptyCard(
             isScanning = uiState.isScanning,
-            onScanAgain = onStartScan,
+            onMirrorNow = onMirrorNow,
           )
         }
       } else {
@@ -143,7 +142,7 @@ fun DiscoverScreen(
         ) { dongle ->
           SimpleDongleCard(
             dongle = dongle,
-            onConnectClick = { onConnectDongle(dongle) },
+            onMirrorClick = { onMirrorDongle(dongle) },
             onDisconnectClick = { onDisconnectDongle(dongle) },
             onCardClick = { inspectedDongle = dongle },
           )
@@ -176,8 +175,12 @@ fun DiscoverScreen(
     SimpleDongleSheet(
       dongle = currentInspected,
       onDismiss = { inspectedDongle = null },
-      onConnect = {
-        onConnectDongle(currentInspected)
+      onMirror = {
+        onMirrorDongle(currentInspected)
+        inspectedDongle = null
+      },
+      onDirectPair = {
+        onDirectPairDongle(currentInspected)
         inspectedDongle = null
       },
       onDisconnect = {
@@ -186,7 +189,6 @@ fun DiscoverScreen(
       },
       onTogglePin = { onTogglePin(currentInspected) },
       onSaveAlias = { alias -> onSaveAlias(currentInspected, alias) },
-      onOpenCastSettings = onOpenCastSettings,
       onOpenPortal = onOpenPortal,
     )
   }
@@ -195,7 +197,7 @@ fun DiscoverScreen(
 @Composable
 private fun SimpleEmptyCard(
   isScanning: Boolean,
-  onScanAgain: () -> Unit,
+  onMirrorNow: () -> Unit,
 ) {
   Surface(
     shape = MaterialTheme.shapes.large,
@@ -235,12 +237,12 @@ private fun SimpleEmptyCard(
         )
         Spacer(modifier = Modifier.height(14.dp))
         Button(
-          onClick = onScanAgain,
+          onClick = onMirrorNow,
           modifier = Modifier
             .minimumInteractiveComponentSize()
-            .testTag("empty_scan_again_button"),
+            .testTag("empty_mirror_now_button"),
         ) {
-          Text(appString(R.string.action_search))
+          Text(appString(R.string.action_mirror_now))
         }
       }
     }

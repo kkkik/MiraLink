@@ -138,25 +138,20 @@ class DongleDiscoveryRepository(context: Context) {
   }
 
   private val mediaRouterCallback = object : MediaRouter.SimpleCallback() {
-    override fun onRouteAdded(router: MediaRouter, info: MediaRouter.RouteInfo) {
+    override fun onRouteAdded(router: MediaRouter, info: MediaRouter.RouteInfo) =
       refreshSystemRoutesAndDisplays()
-    }
 
-    override fun onRouteRemoved(router: MediaRouter, info: MediaRouter.RouteInfo) {
+    override fun onRouteRemoved(router: MediaRouter, info: MediaRouter.RouteInfo) =
       refreshSystemRoutesAndDisplays()
-    }
 
-    override fun onRouteChanged(router: MediaRouter, info: MediaRouter.RouteInfo) {
+    override fun onRouteChanged(router: MediaRouter, info: MediaRouter.RouteInfo) =
       refreshSystemRoutesAndDisplays()
-    }
 
-    override fun onRouteSelected(router: MediaRouter, type: Int, info: MediaRouter.RouteInfo) {
+    override fun onRouteSelected(router: MediaRouter, type: Int, info: MediaRouter.RouteInfo) =
       refreshSystemRoutesAndDisplays()
-    }
 
-    override fun onRouteUnselected(router: MediaRouter, type: Int, info: MediaRouter.RouteInfo) {
+    override fun onRouteUnselected(router: MediaRouter, type: Int, info: MediaRouter.RouteInfo) =
       refreshSystemRoutesAndDisplays()
-    }
   }
 
   init {
@@ -252,7 +247,7 @@ class DongleDiscoveryRepository(context: Context) {
     _lastScanTimestamp.value = System.currentTimeMillis()
     _statusEvent.value = null
 
-    // Trigger system MediaRouter live-video active discovery (system Miracast & Cast routes)
+    // Offline Miracast / Wireless Display discovery via MediaRouter (no router or internet needed)
     runCatching {
       if (mediaRouterRegistered) {
         mediaRouter?.removeCallback(mediaRouterCallback)
@@ -266,8 +261,11 @@ class DongleDiscoveryRepository(context: Context) {
     }
 
     refreshSystemRoutesAndDisplays()
+
+    // Also run mDNS quietly in case the phone is directly joined to a dongle's offline Wi-Fi hotspot
     startMdnsDiscovery()
 
+    // Primary offline discovery: Wi-Fi Direct / Miracast peer scan (works with zero router/internet)
     val channel = p2pChannel
     if (wifiP2pManager != null && channel != null && hasScanPermission()) {
       try {
@@ -313,11 +311,13 @@ class DongleDiscoveryRepository(context: Context) {
     _isScanning.value = false
   }
 
-  @SuppressLint("MissingPermission")
-  fun connectToDongle(dongle: DiscoveredDongle) {
-    connectTimeoutJob?.cancel()
-
-    // 1. If this device has a real live MediaRouter route (OS Wireless Display / Cast route), select it directly!
+  /**
+   * Starts real screen mirroring to the selected dongle offline.
+   * 1) If Android MediaRouter exposes a direct live-video route for this dongle, selects it immediately.
+   * 2) Otherwise opens the phone's built-in Wireless Display / Smart View / Cast screen (without
+   *    occupying the P2P radio with an empty group that would block OS Miracast streaming).
+   */
+  fun mirrorToDongle(context: Context, dongle: DiscoveredDongle) {
     val routeKey = dongle.systemRouteId ?: findMatchingMediaRouteKey(dongle.name)
     val routeInfo = routeKey?.let { liveMediaRoutes[it] }
     val router = mediaRouter
@@ -329,92 +329,47 @@ class DongleDiscoveryRepository(context: Context) {
       if (selected) {
         _statusEvent.value = StatusEvent(R.string.msg_pairing_sent, dongle.displayName)
         refreshSystemRoutesAndDisplays()
-        if (dongle.protocol != DiscoveryProtocol.WIFI_P2P) {
-          return
-        }
+        return
       }
     }
 
-    when (dongle.protocol) {
-      DiscoveryProtocol.WIFI_P2P -> {
-        val mac = dongle.p2pAddress ?: dongle.address
-        val manager = wifiP2pManager
-        val channel = p2pChannel
-        if (manager == null || channel == null) {
-          _statusEvent.value = StatusEvent(R.string.msg_p2p_unavailable)
-          return
-        }
-        if (!hasScanPermission()) {
-          _statusEvent.value = StatusEvent(R.string.msg_permission_required)
-          return
-        }
+    // Release any idle P2P group so the OS Wireless Display service can bind cleanly to the dongle
+    releaseRawP2pGroupQuietly()
+    _statusEvent.value = StatusEvent(R.string.msg_pick_in_cast, dongle.displayName)
+    openSystemCastSettings(context)
+  }
 
-        val normMac = mac.trim().uppercase()
-        p2pPeers[normMac]?.let {
-          p2pPeers[normMac] = it.copy(connectionState = ConnectionState.CONNECTING)
-          emitCombinedDongles()
-        }
-
-        val config = WifiP2pConfig().apply {
-          deviceAddress = mac
-          wps.setup = WpsInfo.PBC
-          groupOwnerIntent = 0
-        }
-
-        attemptWifiP2pConnect(manager, channel, config, normMac, dongle.displayName, allowRetryOnBusy = true)
-      }
-
-      DiscoveryProtocol.MDNS_CAST -> {
-        val host = dongle.hostAddress
-        val port = dongle.port
-        if (host.isNullOrBlank() || port == null) {
-          _statusEvent.value = StatusEvent(R.string.msg_connect_failed, dongle.displayName)
-          return
-        }
-
-        mdnsServicesByHost[host]?.let {
-          mdnsServicesByHost[host] = it.copy(connectionState = ConnectionState.CONNECTING)
-          emitCombinedDongles()
-        }
-
-        scope.launch {
-          val reachable = withContext(Dispatchers.IO) {
-            isTcpReachable(host, port, timeoutMs = 3_500)
-          }
-          if (!reachable) {
-            mdnsServicesByHost[host]?.let {
-              mdnsServicesByHost[host] = it.copy(connectionState = ConnectionState.FAILED)
-              emitCombinedDongles()
-            }
-            _statusEvent.value = StatusEvent(R.string.msg_unreachable, dongle.displayName)
-            return@launch
-          }
-
-          val webPortalUp = withContext(Dispatchers.IO) {
-            when (port) {
-              80, 8080, 443 -> true
-              else -> isTcpReachable(host, 80, timeoutMs = 1_200)
-            }
-          }
-
-          mdnsServicesByHost[host]?.let {
-            mdnsServicesByHost[host] = it.copy(
-              connectionState = ConnectionState.CONNECTED,
-              hasWebPortal = webPortalUp,
-            )
-            emitCombinedDongles()
-          }
-          _statusEvent.value = StatusEvent(R.string.msg_connected_real, dongle.displayName)
-        }
-      }
-
-      DiscoveryProtocol.SYSTEM_DISPLAY -> {
-        // Already handled via MediaRouter route selection above, or open OS Cast settings if needed
-        if (routeInfo == null) {
-          openSystemCastSettings(appContext)
-        }
-      }
+  /**
+   * Optional direct Wi-Fi Direct P2P pairing (e.g., to access a dongle's offline setup portal).
+   */
+  @SuppressLint("MissingPermission")
+  fun directLinkWifiP2p(dongle: DiscoveredDongle) {
+    connectTimeoutJob?.cancel()
+    val mac = dongle.p2pAddress ?: dongle.address
+    val manager = wifiP2pManager
+    val channel = p2pChannel
+    if (manager == null || channel == null) {
+      _statusEvent.value = StatusEvent(R.string.msg_p2p_unavailable)
+      return
     }
+    if (!hasScanPermission()) {
+      _statusEvent.value = StatusEvent(R.string.msg_permission_required)
+      return
+    }
+
+    val normMac = mac.trim().uppercase()
+    p2pPeers[normMac]?.let {
+      p2pPeers[normMac] = it.copy(connectionState = ConnectionState.CONNECTING)
+      emitCombinedDongles()
+    }
+
+    val config = WifiP2pConfig().apply {
+      deviceAddress = mac
+      wps.setup = WpsInfo.PBC
+      groupOwnerIntent = 0
+    }
+
+    attemptWifiP2pConnect(manager, channel, config, normMac, dongle.displayName, allowRetryOnBusy = true)
   }
 
   @SuppressLint("MissingPermission")
@@ -481,10 +436,19 @@ class DongleDiscoveryRepository(context: Context) {
     _statusEvent.value = StatusEvent(R.string.msg_connect_failed, displayName)
   }
 
+  private fun releaseRawP2pGroupQuietly() {
+    val manager = wifiP2pManager ?: return
+    val channel = p2pChannel ?: return
+    if (!hasScanPermission()) return
+    runCatching {
+      manager.cancelConnect(channel, null)
+      manager.removeGroup(channel, null)
+    }
+  }
+
   fun disconnectDongle(dongle: DiscoveredDongle? = null) {
     connectTimeoutJob?.cancel()
 
-    // Reset MediaRouter to phone's default route if currently routing to a wireless display
     runCatching {
       mediaRouter?.let { router ->
         val selected = router.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_VIDEO)
@@ -525,12 +489,6 @@ class DongleDiscoveryRepository(context: Context) {
       mdnsServicesByHost[dongle.hostAddress]?.let {
         mdnsServicesByHost[dongle.hostAddress] = it.copy(connectionState = ConnectionState.AVAILABLE)
       }
-    } else {
-      mdnsServicesByHost.entries.forEach { (host, value) ->
-        if (value.connectionState == ConnectionState.CONNECTED || value.connectionState == ConnectionState.CONNECTING) {
-          mdnsServicesByHost[host] = value.copy(connectionState = ConnectionState.AVAILABLE)
-        }
-      }
     }
 
     _statusEvent.value = StatusEvent(R.string.msg_disconnected)
@@ -550,21 +508,23 @@ class DongleDiscoveryRepository(context: Context) {
   }
 
   fun openSystemCastSettings(context: Context) {
-    val wifiDisplayIntent = Intent("android.settings.WIFI_DISPLAY_SETTINGS").apply {
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    // Try standard AOSP Wireless Display (Miracast), Samsung Smart View picker, then Cast Settings
+    val candidateIntents = listOf(
+      Intent("android.settings.WIFI_DISPLAY_SETTINGS"),
+      Intent("com.samsung.wfd.LAUNCH_WFD_PICKER_DLG"),
+      Intent(Settings.ACTION_CAST_SETTINGS),
+    )
+
+    for (intent in candidateIntents) {
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      val launched = runCatching {
+        context.startActivity(intent)
+        true
+      }.getOrDefault(false)
+      if (launched) return
     }
-    val castSettingsIntent = Intent(Settings.ACTION_CAST_SETTINGS).apply {
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching {
-      context.startActivity(wifiDisplayIntent)
-    }.onFailure {
-      runCatching {
-        context.startActivity(castSettingsIntent)
-      }.onFailure {
-        _statusEvent.value = StatusEvent(R.string.msg_open_quick_cast)
-      }
-    }
+
+    _statusEvent.value = StatusEvent(R.string.msg_open_quick_cast)
   }
 
   fun openWifiPanel(context: Context) {
@@ -634,7 +594,6 @@ class DongleDiscoveryRepository(context: Context) {
         }
         if (formed && !groupIp.isNullOrBlank()) {
           connectTimeoutJob?.cancel()
-          // Check if Group Owner exposes a Miracast/Dongle web portal (common on AnyCast/EZCast)
           scope.launch {
             val portalAvailable = withContext(Dispatchers.IO) {
               isTcpReachable(groupIp, 80, timeoutMs = 1_200)
@@ -672,34 +631,31 @@ class DongleDiscoveryRepository(context: Context) {
     val rawName = cleanDeviceName(device.deviceName.orEmpty())
     val nameLower = rawName.lowercase()
 
-    // Official WFA WPS Device Category codes:
-    // 1 = Computer, 3 = Printer, 7 = Displays (TV/Projector/Monitor), 8 = Multimedia/Dongle, 10 = Telephone
     val wpsCategory = primaryType.substringBefore("-").toIntOrNull()
     val wpsSubCategory = primaryType.substringAfterLast("-").toIntOrNull()
 
-    val isPhoneOrPc = wpsCategory == 10 || wpsCategory == 1 || wpsCategory == 3 || wpsCategory == 6
-    val looksLikeTvName = listOf("tv", "bravia", "webos", "tizen", "hisense", "tcl", "lg ", "samsung")
-      .any { nameLower.contains(it) }
-    val looksLikeDongleName = listOf(
-      "miracast", "anycast", "ezcast", "mirascreen", "screenbeam",
-      "dongle", "mira", "hdmi", "projector", "display", "cast", "roku", "fire",
-    ).any { nameLower.contains(it) }
+    val looksLikePhoneName = listOf(
+      "galaxy", "iphone", "ipad", "redmi", "poco", "xiaomi", "huawei",
+      "honor", "oppo", "vivo", "realme", "pixel", "oneplus", "phone",
+    ).any { nameLower.contains(it) } && !nameLower.contains("tv")
 
+    val looksLikeTvName = listOf("tv", "bravia", "webos", "tizen", "hisense", "tcl", "lg ", "samsung")
+      .any { nameLower.contains(it) } && !looksLikePhoneName
+
+    // Never hide unbranded Miracast dongles when WPS primaryDeviceType is blank!
     val category = when {
-      wpsCategory == 10 -> DongleCategory.PHONE
+      wpsCategory == 10 || looksLikePhoneName -> DongleCategory.PHONE
       wpsCategory == 1 -> DongleCategory.COMPUTER
       wpsCategory == 7 && wpsSubCategory == 1 -> DongleCategory.SMART_TV
       wpsCategory == 7 -> DongleCategory.WIRELESS_DISPLAY
       wpsCategory == 8 -> DongleCategory.MIRACAST_DONGLE
       wfdEnabled && looksLikeTvName -> DongleCategory.SMART_TV
       wfdEnabled -> DongleCategory.MIRACAST_DONGLE
-      !isPhoneOrPc && looksLikeTvName -> DongleCategory.SMART_TV
-      !isPhoneOrPc && looksLikeDongleName -> DongleCategory.MIRACAST_DONGLE
-      else -> DongleCategory.PHONE
+      looksLikeTvName -> DongleCategory.SMART_TV
+      else -> DongleCategory.MIRACAST_DONGLE
     }
 
-    val isMiracastDisplay = wfdEnabled || wpsCategory == 7 || wpsCategory == 8 ||
-      (!isPhoneOrPc && (looksLikeTvName || looksLikeDongleName))
+    val isMiracastDisplay = wfdEnabled || category.isDisplayOrDongle
 
     val state = when (device.status) {
       WifiP2pDevice.CONNECTED -> ConnectionState.CONNECTED
@@ -741,7 +697,6 @@ class DongleDiscoveryRepository(context: Context) {
       multicastLock?.acquire()
     }
 
-    // Only real display & cast discovery protocols (no noisy _http._tcp.)
     val serviceTypes = listOf(
       "_googlecast._tcp.",
       "_airplay._tcp.",
@@ -811,7 +766,7 @@ class DongleDiscoveryRepository(context: Context) {
     val caAttr = attrs["ca"]?.let { String(it, Charsets.UTF_8).trim().toIntOrNull() }
 
     val cleanedServiceName = cleanDeviceName(resolved.serviceName.orEmpty())
-    val friendlyName = fnAttr ?: cleanedServiceName.ifBlank { "Cast ($host)" }
+    val friendlyName = fnAttr ?: cleanedServiceName.ifBlank { "Dongle ($host)" }
     val modelName = mdAttr ?: modelAttr
 
     val isAudioOnlyCast = typeStr.contains("googlecast") && run {
@@ -829,9 +784,8 @@ class DongleDiscoveryRepository(context: Context) {
     }
 
     val existing = mdnsServicesByHost[host]
-    // Merge by host IP: prefer Google Cast friendly name/port over generic AirPlay if both exist on same IP
     val preferIncomingName = existing == null || fnAttr != null || typeStr.contains("googlecast")
-    val resolvedName = if (preferIncomingName) friendlyName else existing!!.name
+    val resolvedName = if (preferIncomingName) friendlyName else existing.name
     val resolvedModel = modelName ?: existing?.modelName
     val resolvedCategory = if (existing == null || typeStr.contains("googlecast")) category else existing.category
     val resolvedPort = if (existing == null || typeStr.contains("googlecast")) resolved.port else (existing.port ?: resolved.port)
@@ -900,7 +854,6 @@ class DongleDiscoveryRepository(context: Context) {
       )
     }
 
-    // Enumerate system MediaRouter live video routes (Miracast / Wireless Displays)
     runCatching {
       val router = mediaRouter ?: return@runCatching
       val selectedRoute = router.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_VIDEO)
@@ -947,7 +900,6 @@ class DongleDiscoveryRepository(context: Context) {
   }
 
   private fun emitCombinedDongles() {
-    // Merge across System Routes, Wi-Fi Direct, and mDNS by normalized device name to prevent duplicates
     val mergedByName = LinkedHashMap<String, DiscoveredDongle>()
 
     fun insertOrMerge(incoming: DiscoveredDongle) {
@@ -956,7 +908,6 @@ class DongleDiscoveryRepository(context: Context) {
       if (existing == null) {
         mergedByName[nameKey] = incoming
       } else {
-        // Merge capabilities & keep the richest state/info without duplicating the card!
         val bestState = when {
           existing.connectionState == ConnectionState.CONNECTED || incoming.connectionState == ConnectionState.CONNECTED -> ConnectionState.CONNECTED
           existing.connectionState == ConnectionState.CONNECTING || incoming.connectionState == ConnectionState.CONNECTING -> ConnectionState.CONNECTING
@@ -993,9 +944,7 @@ class DongleDiscoveryRepository(context: Context) {
 
   private fun cleanDeviceName(raw: String): String {
     var s = raw.trim()
-    // Strip AirPlay MAC prefix like "A1B2C3D4E5F6@Living Room TV"
     s = s.replace(Regex("^[0-9A-Fa-f]{12}@"), "")
-    // Strip Wi-Fi Direct auto-generated prefix like "DIRECT-xy-"
     s = s.replace(Regex("^DIRECT-[A-Za-z0-9]{2}-"), "")
     return s.trim()
   }
