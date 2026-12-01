@@ -7,13 +7,13 @@
     <string name="cd_connected_dongle">Connected dongle</string>
 
     <string name="hero_title_idle">Connect to your TV or Dongle</string>
-    <string name="hero_subtitle_idle">Tap Search to find nearby Miracast and wireless display receivers.</string>
+    <string name="hero_subtitle_idle">Tap Search to find nearby Miracast dongles, Smart TVs, and Cast receivers.</string>
     <string name="hero_title_scanning">Searching nearby…</string>
     <string name="hero_subtitle_scanning_none">Keep your dongle powered on and close by.</string>
     <string name="hero_subtitle_scanning_count">%1$d device(s) found</string>
 
     <string name="status_linked">CONNECTED</string>
-    <string name="status_pairing">PAIRING…</string>
+    <string name="status_pairing">CONNECTING…</string>
 
     <string name="action_search">Search Dongles</string>
     <string name="action_stop">Stop</string>
@@ -22,7 +22,7 @@
     <string name="action_enable_wifi">Turn On Wi-Fi</string>
     <string name="action_connect">Connect</string>
     <string name="action_connecting">Connecting…</string>
-    <string name="action_connected">Linked</string>
+    <string name="action_connected">Connected</string>
     <string name="action_disconnect">Disconnect</string>
     <string name="action_mirror_screen">Mirror Screen</string>
     <string name="action_test_screen">Test Screen</string>
@@ -37,20 +37,24 @@
     <string name="wifi_off_title">Wi-Fi is off</string>
     <string name="wifi_off_body">Turn on Wi-Fi so your phone can detect wireless dongles.</string>
 
-    <string name="section_nearby">Nearby Devices (%1$d)</string>
+    <string name="section_nearby">Displays &amp; Dongles (%1$d)</string>
     <string name="section_saved">Saved Devices</string>
 
-    <string name="empty_title">No dongles found yet</string>
-    <string name="empty_body">Plug your Miracast dongle into the TV HDMI port, switch TV to HDMI, then tap Search.</string>
-    <string name="empty_scanning">Listening for Miracast and Cast signals…</string>
+    <string name="empty_title">No TVs or dongles found</string>
+    <string name="empty_body">Plug your Miracast or Cast dongle into your TV HDMI port, switch TV to HDMI, then tap Search.</string>
+    <string name="empty_scanning">Scanning Miracast and local network receivers…</string>
 
-    <string name="type_miracast">Miracast</string>
-    <string name="type_network">Network Cast</string>
-    <string name="type_display">Wireless Display</string>
+    <string name="cat_miracast_dongle">Miracast Dongle</string>
+    <string name="cat_smart_tv">Smart TV</string>
+    <string name="cat_cast_receiver">Cast Receiver</string>
+    <string name="cat_wireless_display">Wireless Display</string>
+    <string name="cat_audio_speaker">Cast Speaker</string>
+    <string name="cat_phone">Phone / Tablet</string>
+    <string name="cat_computer">Computer</string>
 
     <string name="sheet_nickname_label">Custom name (optional)</string>
     <string name="sheet_nickname_hint">e.g., Living Room TV</string>
-    <string name="sheet_mirror_tip">After pairing, tap Mirror Screen to start casting from Android Cast settings.</string>
+    <string name="sheet_mirror_tip">To mirror your full phone screen, tap Mirror Screen to pick this receiver in Android Cast.</string>
     <string name="sheet_offline">Offline</string>
     <string name="sheet_pin">Pin</string>
     <string name="sheet_pinned">Pinned</string>
@@ -74,13 +78,14 @@
     <string name="pref_lang_ar">العربية</string>
     <string name="pref_lang_en">English</string>
     <string name="pref_auto_scan">Auto-search when opening app</string>
-    <string name="pref_show_all_peers">Show all Wi-Fi Direct devices</string>
+    <string name="pref_show_all_peers">Show phones &amp; other Wi-Fi Direct peers</string>
 
-    <string name="msg_pairing_sent">Pairing request sent to %1$s. Accept on TV if asked.</string>
-    <string name="msg_connect_failed">Connection failed (%1$s).</string>
+    <string name="msg_pairing_sent">Connecting to %1$s… Accept on TV if prompted.</string>
+    <string name="msg_connected_real">Connected to %1$s.</string>
+    <string name="msg_connect_failed">Could not connect to %1$s.</string>
+    <string name="msg_connect_timeout">Connection to %1$s timed out. Make sure it is ready.</string>
+    <string name="msg_unreachable">Device %1$s did not respond on the network.</string>
     <string name="msg_disconnected">Disconnected.</string>
-    <string name="msg_selected_portal">Selected %1$s. Tap Mirror Screen or Dongle Setup.</string>
-    <string name="msg_selected_cast">Selected %1$s. Tap Mirror Screen to start casting.</string>
     <string name="msg_permission_required">Allow Nearby Wi-Fi permission first.</string>
     <string name="msg_p2p_unavailable">Wi-Fi Direct is not supported on this device.</string>
     <string name="msg_open_quick_cast">Open Quick Settings and tap Cast / Smart View.</string>

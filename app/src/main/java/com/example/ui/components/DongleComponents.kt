@@ -35,12 +35,15 @@ import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Monitor
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.SettingsInputHdmi
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
@@ -89,7 +92,6 @@ import com.example.R
 import com.example.model.AppLanguage
 import com.example.model.ConnectionState
 import com.example.model.DiscoveredDongle
-import com.example.model.DiscoveryProtocol
 import com.example.model.DongleCategory
 import com.example.model.DongleUiState
 import com.example.model.HardwareStatus
@@ -560,12 +562,26 @@ fun SimpleDongleCard(
     DongleCategory.SMART_TV -> Icons.Rounded.Tv
     DongleCategory.CAST_RECEIVER -> Icons.Rounded.Cast
     DongleCategory.WIRELESS_DISPLAY -> Icons.Rounded.Monitor
+    DongleCategory.AUDIO_SPEAKER -> Icons.Rounded.Speaker
+    DongleCategory.PHONE -> Icons.Rounded.Smartphone
+    DongleCategory.COMPUTER -> Icons.Rounded.Computer
   }
 
-  val typeLabel = when (dongle.protocol) {
-    DiscoveryProtocol.WIFI_P2P -> appString(R.string.type_miracast)
-    DiscoveryProtocol.MDNS_CAST -> appString(R.string.type_network)
-    DiscoveryProtocol.SYSTEM_DISPLAY -> appString(R.string.type_display)
+  val categoryLabel = when (dongle.category) {
+    DongleCategory.MIRACAST_DONGLE -> appString(R.string.cat_miracast_dongle)
+    DongleCategory.SMART_TV -> appString(R.string.cat_smart_tv)
+    DongleCategory.CAST_RECEIVER -> appString(R.string.cat_cast_receiver)
+    DongleCategory.WIRELESS_DISPLAY -> appString(R.string.cat_wireless_display)
+    DongleCategory.AUDIO_SPEAKER -> appString(R.string.cat_audio_speaker)
+    DongleCategory.PHONE -> appString(R.string.cat_phone)
+    DongleCategory.COMPUTER -> appString(R.string.cat_computer)
+  }
+
+  val subtitle = buildString {
+    append(categoryLabel)
+    dongle.modelName?.takeIf { it.isNotBlank() && !it.equals(dongle.displayName, ignoreCase = true) }?.let {
+      append(" • $it")
+    }
   }
 
   Surface(
@@ -600,7 +616,7 @@ fun SimpleDongleCard(
         Box(contentAlignment = Alignment.Center) {
           Icon(
             imageVector = categoryIcon,
-            contentDescription = typeLabel,
+            contentDescription = categoryLabel,
             tint = if (isConnected) StatusConnected else MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp),
           )
@@ -618,10 +634,11 @@ fun SimpleDongleCard(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = typeLabel,
+          text = subtitle,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
 
@@ -884,7 +901,6 @@ fun GuideAndSettingsSheet(
         style = MaterialTheme.typography.titleLarge,
       )
 
-      // 3 ultra-simple steps
       Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -900,7 +916,6 @@ fun GuideAndSettingsSheet(
         }
       }
 
-      // Compact readiness checks
       Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -921,7 +936,6 @@ fun GuideAndSettingsSheet(
         )
       }
 
-      // Language segmented selector
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
           text = appString(R.string.pref_language),
@@ -946,7 +960,6 @@ fun GuideAndSettingsSheet(
         }
       }
 
-      // Simple switches
       SimpleSwitchRow(
         title = appString(R.string.pref_auto_scan),
         checked = uiState.settings.autoScanOnOpen,

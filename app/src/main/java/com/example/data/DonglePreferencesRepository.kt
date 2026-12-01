@@ -30,7 +30,7 @@ class DonglePreferencesRepository(private val context: Context) {
   val settingsFlow: Flow<AppSettings> = context.miraLinkDataStore.data.map { prefs ->
     AppSettings(
       autoScanOnOpen = prefs[Keys.AUTO_SCAN] ?: true,
-      showAllWifiPeers = prefs[Keys.SHOW_ALL_PEERS] ?: true,
+      showAllWifiPeers = prefs[Keys.SHOW_ALL_PEERS] ?: false,
       language = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE]),
     )
   }

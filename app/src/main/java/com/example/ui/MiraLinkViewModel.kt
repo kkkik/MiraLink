@@ -12,7 +12,6 @@ import com.example.model.AppLanguage
 import com.example.model.AppSettings
 import com.example.model.ConnectionState
 import com.example.model.DiscoveredDongle
-import com.example.model.DiscoveryProtocol
 import com.example.model.DongleUiState
 import com.example.model.HardwareStatus
 import com.example.model.SavedDongleRecord
@@ -51,9 +50,9 @@ class MiraLinkViewModel(application: Application) : AndroidViewModel(application
     val enrichedDongles = rawDongles
       .filter { dongle ->
         settings.showAllWifiPeers ||
-          dongle.protocol != DiscoveryProtocol.WIFI_P2P ||
-          dongle.isWfdCapable ||
-          dongle.connectionState == ConnectionState.CONNECTED
+          dongle.category.isDisplayOrDongle ||
+          dongle.connectionState == ConnectionState.CONNECTED ||
+          dongle.connectionState == ConnectionState.CONNECTING
       }
       .map { dongle ->
         val savedRec = savedById[dongle.id]
@@ -64,8 +63,9 @@ class MiraLinkViewModel(application: Application) : AndroidViewModel(application
       }
       .sortedWith(
         compareByDescending<DiscoveredDongle> { it.connectionState == ConnectionState.CONNECTED }
+          .thenByDescending { it.connectionState == ConnectionState.CONNECTING }
           .thenByDescending { it.isPinned }
-          .thenByDescending { it.isWfdCapable }
+          .thenByDescending { it.category.isDisplayOrDongle }
           .thenBy { it.displayName.lowercase() }
       )
 

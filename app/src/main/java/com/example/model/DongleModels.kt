@@ -30,20 +30,32 @@ enum class DongleCategory {
   SMART_TV,
   CAST_RECEIVER,
   WIRELESS_DISPLAY,
+  AUDIO_SPEAKER,
+  PHONE,
+  COMPUTER;
+
+  val isDisplayOrDongle: Boolean
+    get() = this == MIRACAST_DONGLE ||
+      this == SMART_TV ||
+      this == CAST_RECEIVER ||
+      this == WIRELESS_DISPLAY
 }
 
 data class DiscoveredDongle(
   val id: String,
   val name: String,
   val customAlias: String? = null,
+  val modelName: String? = null,
   val address: String,
   val protocol: DiscoveryProtocol,
   val category: DongleCategory,
   val connectionState: ConnectionState,
   val isWfdCapable: Boolean = false,
-  val deviceTypeLabel: String,
   val port: Int? = null,
   val hostAddress: String? = null,
+  val p2pAddress: String? = null,
+  val systemRouteId: String? = null,
+  val hasWebPortal: Boolean = false,
   val isGroupOwner: Boolean = false,
   val isPinned: Boolean = false,
   val lastSeenTimestamp: Long = System.currentTimeMillis(),
@@ -53,6 +65,7 @@ data class DiscoveredDongle(
 
   val portalUrl: String?
     get() {
+      if (!hasWebPortal) return null
       val host = hostAddress ?: return null
       val portSuffix = if (port != null && port != 80) ":$port" else ""
       return "http://$host$portSuffix"
@@ -87,7 +100,7 @@ data class HardwareStatus(
 
 data class AppSettings(
   val autoScanOnOpen: Boolean = true,
-  val showAllWifiPeers: Boolean = true,
+  val showAllWifiPeers: Boolean = false,
   val language: AppLanguage = AppLanguage.SYSTEM,
 )
 

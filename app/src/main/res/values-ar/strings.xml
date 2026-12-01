@@ -7,13 +7,13 @@
     <string name="cd_connected_dongle">جهاز متصل</string>
 
     <string name="hero_title_idle">اتصل بالتلفاز أو الدونغل</string>
-    <string name="hero_subtitle_idle">اضغط بحث للعثور على أجهزة Miracast والشاشات اللاسلكية القريبة.</string>
+    <string name="hero_subtitle_idle">اضغط بحث للعثور على أجهزة Miracast والتلفازات الذكية القريبة.</string>
     <string name="hero_title_scanning">جاري البحث القريب…</string>
     <string name="hero_subtitle_scanning_none">تأكد من تشغيل الدونغل وقربه من الهاتف.</string>
     <string name="hero_subtitle_scanning_count">تم العثور على %1$d جهاز</string>
 
     <string name="status_linked">متصل</string>
-    <string name="status_pairing">جاري الاقتران…</string>
+    <string name="status_pairing">جاري الاتصال…</string>
 
     <string name="action_search">ابحث عن الأجهزة</string>
     <string name="action_stop">إيقاف</string>
@@ -37,20 +37,24 @@
     <string name="wifi_off_title">شبكة Wi-Fi مغلقة</string>
     <string name="wifi_off_body">شغّل Wi-Fi حتى يتمكن الهاتف من اكتشاف أجهزة البث اللاسلكية.</string>
 
-    <string name="section_nearby">الأجهزة القريبة (%1$d)</string>
+    <string name="section_nearby">الشاشات وأجهزة الدونغل (%1$d)</string>
     <string name="section_saved">الأجهزة المحفوظة</string>
 
-    <string name="empty_title">لا توجد أجهزة مكتشفة بعد</string>
-    <string name="empty_body">وصّل الدونغل بمنفذ HDMI في التلفاز واختر قناة HDMI ثم اضغط بحث.</string>
-    <string name="empty_scanning">جاري الاستماع لإشارات Miracast والبث…</string>
+    <string name="empty_title">لا توجد شاشات أو أجهزة بث</string>
+    <string name="empty_body">وصّل قطعة Miracast أو Cast بمنفذ HDMI في التلفاز واختر قناة HDMI ثم اضغط بحث.</string>
+    <string name="empty_scanning">جاري البحث عن أجهزة Miracast وبث الشبكة…</string>
 
-    <string name="type_miracast">Miracast</string>
-    <string name="type_network">بث الشبكة</string>
-    <string name="type_display">شاشة لاسلكية</string>
+    <string name="cat_miracast_dongle">قطعة Miracast</string>
+    <string name="cat_smart_tv">تلفاز ذكي</string>
+    <string name="cat_cast_receiver">جهاز Cast</string>
+    <string name="cat_wireless_display">شاشة لاسلكية</string>
+    <string name="cat_audio_speaker">سماعة صوت</string>
+    <string name="cat_phone">هاتف / لوحي</string>
+    <string name="cat_computer">حاسوب</string>
 
     <string name="sheet_nickname_label">اسم مخصص (اختياري)</string>
     <string name="sheet_nickname_hint">مثال: تلفاز الصالة</string>
-    <string name="sheet_mirror_tip">بعد الاقتران، اضغط عرض الشاشة لاختيار الجهاز من إعدادات البث.</string>
+    <string name="sheet_mirror_tip">لعرض شاشة الهاتف كاملة، اضغط عرض الشاشة لاختيار الجهاز من إعدادات البث.</string>
     <string name="sheet_offline">غير متصل</string>
     <string name="sheet_pin">تثبيت</string>
     <string name="sheet_pinned">مثبّت</string>
@@ -74,13 +78,14 @@
     <string name="pref_lang_ar">العربية</string>
     <string name="pref_lang_en">English</string>
     <string name="pref_auto_scan">بحث تلقائي عند الفتح</string>
-    <string name="pref_show_all_peers">إظهار كل أجهزة Wi-Fi Direct</string>
+    <string name="pref_show_all_peers">إظهار الهواتف والأجهزة الأخرى</string>
 
-    <string name="msg_pairing_sent">تم إرسال طلب الاقتران إلى %1$s. وافق على الشاشة إذا طُلب منك.</string>
-    <string name="msg_connect_failed">فشل الاتصال (%1$s).</string>
+    <string name="msg_pairing_sent">جاري الاتصال بـ %1$s… وافق على الشاشة إذا طُلب.</string>
+    <string name="msg_connected_real">تم الاتصال بـ %1$s بنجاح.</string>
+    <string name="msg_connect_failed">تعذر الاتصال بـ %1$s.</string>
+    <string name="msg_connect_timeout">انتهت مهلة الاتصال بـ %1$s. تأكد من جاهزية الجهاز.</string>
+    <string name="msg_unreachable">الجهاز %1$s لم يستجب على الشبكة.</string>
     <string name="msg_disconnected">تم قطع الاتصال.</string>
-    <string name="msg_selected_portal">تم اختيار %1$s. اضغط عرض الشاشة أو إعداد الدونغل.</string>
-    <string name="msg_selected_cast">تم اختيار %1$s. اضغط عرض الشاشة لبدء البث.</string>
     <string name="msg_permission_required">يرجى منح إذن Wi-Fi القريبة أولاً.</string>
     <string name="msg_p2p_unavailable">ميزة Wi-Fi Direct غير مدعومة على هذا الجهاز.</string>
     <string name="msg_open_quick_cast">افتح الإعدادات السريعة واختر البث أو العرض الذكي.</string>
